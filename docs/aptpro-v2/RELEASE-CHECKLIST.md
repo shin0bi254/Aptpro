@@ -1,5 +1,8 @@
 # Release checklist
 
+This is the phase-one record at commit 9ea7738. Refer to the [founder release report](founder-review/FINAL-RELEASE-REPORT.md) for current project attribution, approval and deployment information.
+
+
 This branch is ready for founder review. Production release and live mail acceptance are outstanding.
 
 ## Verified locally

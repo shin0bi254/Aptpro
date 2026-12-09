@@ -13,9 +13,17 @@ export default function Page() {
           text="These research utilities explore narrow defensive tasks in authorised environments."
         />
       </div>
-      <Section title="Research directions">
+      <Section title="Defensive prototypes">
         <Cards
           items={[
+            {
+              title: "QR phishing detection",
+              text: "A research utility inspects the destination encoded in a QR code so a reviewer can assess the link before opening it.",
+            },
+            {
+              title: "Infostealer behavioural monitoring",
+              text: "An endpoint research utility brings suspicious activity to an analyst’s attention for review. Analysts still need context to interpret a signal.",
+            },
             {
               title: "Document triage",
               text: "Inspect document structure and flag unusual embedded content for an analyst to review.",

@@ -11,7 +11,7 @@ const axe = require.resolve(
 const base = process.env.APTPRO_PREVIEW_URL || "http://127.0.0.1:8787";
 if (!["localhost", "127.0.0.1"].includes(new URL(base).hostname))
   throw Error("Run enquiry checks only on a local preview.");
-const output = fileURLToPath(new URL("../docs/aptpro-v2/", import.meta.url));
+const output = fileURLToPath(new URL("../docs/aptpro-v2/founder-review/", import.meta.url));
 mkdirSync(output + "screenshots", { recursive: true });
 const routes = [
   ...readFileSync("out/sitemap.xml", "utf8").matchAll(/<loc>([^<]+)<\/loc>/g),
@@ -27,6 +27,8 @@ const shots = new Set([
   "/about",
   "/projects",
   "/projects/veterinary-systems",
+  "/projects/afya360-intelligence",
+  "/projects/prochain-intelligence",
   "/contact",
   "/labs",
   "/it-infrastructure",
@@ -37,7 +39,7 @@ const report = {
   axeScans: 0,
   errors: [],
   interactions: [],
-  screenshots: [],
+
 };
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 let expectedFailure = false;
@@ -55,6 +57,8 @@ try {
     )
       report.errors.push(page.url() + " " + msg.text());
   });
+  // The fast layout sweep is synthetic traffic; exercise real telemetry separately.
+  await page.route("**/api/events", (r) => r.fulfill({ status: 204 }));
   for (const width of [360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: width < 500 ? 844 : 960 });
     for (const route of routes) {
@@ -71,17 +75,6 @@ try {
       if (!layout.og?.endsWith("/social/" + slug + ".png"))
         report.errors.push("Social image " + route + " " + layout.og);
       report.layouts++;
-      if (
-        (width === 1440 && shots.has(route)) ||
-        (width === 390 && route === "/")
-      ) {
-        const name = slug + "-" + width + ".png";
-        await page.screenshot({
-          path: output + "screenshots/" + name,
-          animations: "disabled",
-        });
-        report.screenshots.push(name);
-      }
       if (width === 1440 || (width === 390 && shots.has(route))) {
         await page.evaluate(readFileSync(axe, "utf8"));
         const violations = await page.evaluate(async () => {
@@ -130,12 +123,15 @@ try {
     report.interactions.push("Keyboard menu, escape and FAQ at " + width);
   }
   // Confirm user-initiated conversions without navigating to external channels.
+  await page.unroute("**/api/events");
   const observed = new Set();
   page.on("request", (r) => {
     if (r.url() === base + "/api/events") {
       const payload = r.postDataJSON();
       assert.ok(
-        Object.keys(payload).every((k) => ["event", "service"].includes(k)),
+        Object.keys(payload).every((k) =>
+          ["event", "service", "page", "source", "project"].includes(k),
+        ),
       );
       observed.add(payload.event);
     }
@@ -160,6 +156,13 @@ try {
     await page.locator(selector).first().click();
     assert.equal((await response).status(), 204);
   }
+  await page.route("**/api/enquiries/status", (r) =>
+    r.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: '{"available":true}',
+    }),
+  );
   expectedFailure = true;
   await page.goto(base + "/contact?service=erp-systems");
   await page.waitForFunction(
@@ -222,17 +225,22 @@ try {
   assert.equal(await page.locator("form").count(), 0);
   assert.equal(accepted, 1);
   await page.waitForTimeout(100);
-  assert.deepEqual([...observed].sort(), [
-    "email_click",
-    "form_start",
-    "quote_click",
-    "service_select",
-    "submission_failure",
-    "submission_success",
-    "whatsapp_click",
-  ]);
+  assert.deepEqual(
+    [...observed]
+      .filter((e) => !["site_entry", "page_view", "case_engaged"].includes(e))
+      .sort(),
+    [
+      "email_click",
+      "form_start",
+      "quote_click",
+      "service_select",
+      "submission_failure",
+      "submission_success",
+      "whatsapp_click",
+    ],
+  );
   report.interactions.push(
-    "All seven conversion events observed; allowlisted fields only",
+    "All seven enquiry events observed; only allowlisted dimensions transmitted",
   );
   report.interactions.push(
     "Service preselection, native validation, real unconfigured 503, retained retry, real handler acceptance with isolated provider",

@@ -31,8 +31,9 @@ export default function Page() {
           <p>
             AptPro uses the details you submit to scope your project and
             respond. Cloudflare processes the form and Resend delivers it to the
-            business mailbox. Please leave out passwords, patient records and
-            financial account details.
+            business mailbox when the form is available. We count page views and
+            enquiry actions in aggregate. Please leave out passwords, patient
+            records and financial account details.
           </p>
           <p>
             Form drafts stay in this page until you submit or leave. Contact the

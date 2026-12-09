@@ -34,6 +34,18 @@ export default function Page() {
           ]}
         />
       </Section>
+      <Section title="When should you commission custom software?">
+        <p className="measure">
+          Start with one handover that your current tools cannot handle. For a
+          consulting firm, that might be tracing a recommendation back to an
+          assessment score. For a clinic, it might be finding the right imaging
+          study during a consultation. A short discovery phase can establish
+          whether configuration, integration or a custom build fits.
+        </p>
+        <a href="/projects">
+          See how the project scope differs across industries ↗
+        </a>
+      </Section>
       <Section title="Prepare for a Nairobi scoping session">
         <p className="measure">
           List the sites involved, the tools staff already use and the task that

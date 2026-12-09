@@ -1,0 +1,197 @@
+.project-index {
+  display: flex;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  margin: 1rem 0 2rem;
+}
+.project-index a {
+  font-weight: 600;
+  color: #285549;
+  padding: 6px 0;
+}
+.project-feature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(25px, 5vw, 76px);
+  padding: 30px 0;
+  border-top: 1px solid var(--line);
+}
+.project-feature:nth-of-type(even) figure {
+  order: 2;
+}
+.project-feature h3 {
+  font-size: clamp(1.9rem, 3.3vw, 3.4rem);
+}
+.project-feature h3 a {
+  text-decoration: none;
+}
+.project-feature p {
+  max-width: 49ch;
+}
+.delivery-status {
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: #35584e;
+}
+.case-visual {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  padding: clamp(22px, 3.4vw, 46px);
+  border-radius: 12px;
+  background: #173448;
+  color: #fff;
+}
+.case-visual figcaption {
+  color: #e9efe9;
+  font:
+    600 0.74rem/1.45 "Segoe UI",
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.case-visual small {
+  display: block;
+  font-size: 0.84rem;
+  margin-top: 18px;
+  color: #e4ece7;
+}
+.ledger-paper {
+  background: #faf8ef;
+  color: #1c3341;
+  box-shadow: 8px 8px 0 #c29250;
+  margin: 24px 8px 8px 0;
+  padding: 18px 22px;
+}
+.ledger-paper strong {
+  font:
+    500 1.55rem/1.2 Georgia,
+    serif;
+}
+.ledger-paper dl {
+  margin: 12px 0 0;
+}
+.ledger-paper dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid #c4c8bf;
+  padding: 7px 0;
+  font-size: 0.91rem;
+}
+.ledger-paper dd {
+  margin: 0;
+  text-align: right;
+}
+.case-visual.clinical {
+  background: #16473e;
+}
+.case-visual.pharma {
+  background: #373955;
+}
+.case-visual.solar {
+  background: #4a4937;
+}
+.case-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 469px;
+  margin: 17px auto 0;
+  border-radius: 5px;
+}
+.case-path {
+  display: flex;
+  gap: 8px;
+  margin: 32px 0;
+}
+.case-path div {
+  display: grid;
+  justify-items: start;
+  align-content: space-between;
+  gap: 12px;
+  flex: 1;
+  padding: 14px 10px;
+  border-top: 2px solid #a8d2c1;
+  background: #ffffff10;
+  color: #fff;
+  font-size: 0.91rem;
+}
+.case-lede h1 {
+  max-width: 19ch;
+}
+.case-lede .eyebrow {
+  margin-bottom: 10px;
+}
+.case-copy .section {
+  padding-block: 24px;
+}
+.project-index a:focus-visible,
+.project-feature a:focus-visible {
+  outline-offset: 3px;
+}
+@media (max-width: 680px) {
+  .project-feature {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .project-feature > div {
+    order: -1;
+  }
+  .project-feature .eyebrow {
+    margin-bottom: 8px;
+  }
+  .project-feature p {
+    margin-block: 0.5em;
+  }
+  .project-index {
+    gap: 2px 14px;
+    margin-bottom: 12px;
+  }
+  .project-index a {
+    font-size: 0.9rem;
+  }
+  .case-path {
+    margin: 18px 0;
+  }
+  .case-path div {
+    font-size: 0.85rem;
+  }
+  .case-copy .wrap {
+    width: 100%;
+  }
+}
+
+.highlight-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 5vw, 64px);
+  align-items: center;
+}
+.highlight-links a {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  text-decoration: none;
+}
+.highlight-links small,
+.highlight-links span {
+  display: block;
+  color: var(--slate);
+  font-size: 0.88rem;
+}
+.highlight-links h3 {
+  margin: 4px 0;
+}
+.highlight-links a:hover h3 {
+  text-decoration: underline;
+}
+@media (max-width: 680px) {
+  .highlight-wrap {
+    grid-template-columns: 1fr;
+  }
+  .highlight-links {
+    grid-row: 1;
+  }
+}

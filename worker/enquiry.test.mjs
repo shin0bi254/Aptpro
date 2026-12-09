@@ -127,7 +127,7 @@ test("conversion sink writes only allowlisted event and service", async () => {
   );
   assert.equal(r.status, 204);
   assert.deepEqual(point, {
-    blobs: ["service_select", "erp-systems"],
+    blobs: ["service_select", "erp-systems", "", "", ""],
     doubles: [1],
   });
   assert.equal(
@@ -140,4 +140,27 @@ test("passes static requests through to asset binding", async () => {
     ASSETS: { fetch: () => new Response("asset") },
   });
   assert.equal(await r.text(), "asset");
+});
+
+test("availability exposes only the mail configuration state", async () => {
+  const req = new Request(origin + "/api/enquiries/status");
+  assert.deepEqual(await (await handle(req, { ENQUIRY_LIMIT: allow })).json(), {
+    available: false,
+  });
+  assert.deepEqual(await (await handle(req, env)).json(), { available: true });
+});
+test("unknown project and raw analytics sources are rejected", async () => {
+  const response = await post({ ...valid, project: "untrusted-context" });
+  assert.equal(response.status, 422);
+  assert.equal(
+    (
+      await post(
+        { event: "page_view", source: "https://example.test/private" },
+        env,
+        undefined,
+        "/api/events",
+      )
+    ).status,
+    400,
+  );
 });

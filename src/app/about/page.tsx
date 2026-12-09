@@ -16,13 +16,22 @@ export default function Page() {
       <Section title="Ted Gachunu Nganga">
         <FounderPhotograph />
         <p className="lead">
-          Founder, cybersecurity engineer and software developer.
+          Founder, cybersecurity engineer, software developer and technology
+          implementation specialist.
         </p>
         <p className="measure">
-          Ted works across software development, cybersecurity, business systems
-          implementation and IT operations. His engineering experience spans
-          clinical workflows, imaging infrastructure, WordPress support and the
-          devices and networks staff rely on each day.
+          In his work at NASCAH Veterinary Hospital, Ted has supported the
+          imaging systems and day-to-day IT operations that clinical teams
+          depend on. That experience shapes how he approaches software: trace a
+          real handover, understand who needs access and agree how people will
+          work when a system is unavailable.
+        </p>
+        <p className="measure">
+          His work on Prochain Intelligence brings the same discipline to
+          procurement consulting, connecting assessment evidence to financial
+          models and management review. AFYA360 explores how analysts can test
+          pharmaceutical supply assumptions before presenting an investment or
+          procurement scenario.
         </p>
       </Section>
       <Section title="Why AptPro exists">

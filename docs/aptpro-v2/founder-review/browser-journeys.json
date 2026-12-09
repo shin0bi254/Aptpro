@@ -1,0 +1,312 @@
+{
+  "captures": [
+    "homepage-1440.png",
+    "services-1440.png",
+    "websites-1440.png",
+    "automation-1440.png",
+    "erp-1440.png",
+    "intelligence-1440.png",
+    "cybersecurity-1440.png",
+    "infrastructure-1440.png",
+    "industries-1440.png",
+    "our-work-1440.png",
+    "prochain-1440.png",
+    "nascah-1440.png",
+    "afya360-1440.png",
+    "additional-projects-1440.png",
+    "about-1440.png",
+    "contact-1440.png",
+    "labs-1440.png",
+    "homepage-390.png",
+    "services-390.png",
+    "websites-390.png",
+    "automation-390.png",
+    "erp-390.png",
+    "intelligence-390.png",
+    "cybersecurity-390.png",
+    "infrastructure-390.png",
+    "industries-390.png",
+    "our-work-390.png",
+    "prochain-390.png",
+    "nascah-390.png",
+    "afya360-390.png",
+    "additional-projects-390.png",
+    "about-390.png",
+    "contact-390.png",
+    "labs-390.png"
+  ],
+  "journeys": [
+    {
+      "buyer": "SME website",
+      "width": 390,
+      "path": [
+        "/",
+        "/website-design",
+        "/contact?service=website-design"
+      ],
+      "service": "website-design",
+      "project": null,
+      "result": "Direct channels available with mail disabled; handler accepted with isolated mail transport"
+    },
+    {
+      "buyer": "Growing retailer",
+      "width": 1440,
+      "path": [
+        "/",
+        "/erp-systems",
+        "/projects/veterinary-systems",
+        "/contact?service=erp-systems&project=veterinary-systems"
+      ],
+      "service": "erp-systems",
+      "project": "veterinary-systems",
+      "result": "Direct channels available with mail disabled; handler accepted with isolated mail transport"
+    },
+    {
+      "buyer": "Consulting director",
+      "width": 1440,
+      "path": [
+        "/",
+        "/projects",
+        "/projects/prochain-intelligence",
+        "/contact?service=data-intelligence&project=prochain-intelligence"
+      ],
+      "service": "data-intelligence",
+      "project": "prochain-intelligence",
+      "result": "Direct channels available with mail disabled; handler accepted with isolated mail transport"
+    },
+    {
+      "buyer": "Healthcare institution",
+      "width": 390,
+      "path": [
+        "/",
+        "/projects",
+        "/projects/veterinary-systems",
+        "/contact?service=erp-systems&project=veterinary-systems"
+      ],
+      "service": "erp-systems",
+      "project": "veterinary-systems",
+      "result": "Direct channels available with mail disabled; handler accepted with isolated mail transport"
+    },
+    {
+      "buyer": "Corporate IT manager",
+      "width": 1440,
+      "path": [
+        "/",
+        "/cybersecurity",
+        "/contact?service=cybersecurity"
+      ],
+      "service": "cybersecurity",
+      "project": null,
+      "result": "Direct channels available with mail disabled; handler accepted with isolated mail transport"
+    }
+  ],
+  "layout": [
+    {
+      "path": "/",
+      "width": 1440,
+      "h1": "Build smarter.Operate better.Stay secure.",
+      "badImages": 0,
+      "casePosition": 840.625
+    },
+    {
+      "path": "/services",
+      "width": 1440,
+      "h1": "Start with the work you need to improve.",
+      "badImages": 0
+    },
+    {
+      "path": "/website-design",
+      "width": 1440,
+      "h1": "Websites & Digital Commerce",
+      "badImages": 0
+    },
+    {
+      "path": "/automation",
+      "width": 1440,
+      "h1": "Business & AI Automation",
+      "badImages": 0
+    },
+    {
+      "path": "/erp-systems",
+      "width": 1440,
+      "h1": "ERP & Business Systems",
+      "badImages": 0
+    },
+    {
+      "path": "/data-intelligence",
+      "width": 1440,
+      "h1": "Data & Decision Intelligence",
+      "badImages": 0
+    },
+    {
+      "path": "/cybersecurity",
+      "width": 1440,
+      "h1": "Cybersecurity",
+      "badImages": 0
+    },
+    {
+      "path": "/it-infrastructure",
+      "width": 1440,
+      "h1": "IT Infrastructure & Managed Support",
+      "badImages": 0
+    },
+    {
+      "path": "/industries",
+      "width": 1440,
+      "h1": "Technology shaped around the work.",
+      "badImages": 0
+    },
+    {
+      "path": "/projects",
+      "width": 1440,
+      "h1": "Technology built for real business challenges.",
+      "badImages": 0
+    },
+    {
+      "path": "/projects/prochain-intelligence",
+      "width": 1440,
+      "h1": "Prochain Intelligence",
+      "badImages": 0
+    },
+    {
+      "path": "/projects/veterinary-systems",
+      "width": 1440,
+      "h1": "NASCAH Veterinary Hospital",
+      "badImages": 0
+    },
+    {
+      "path": "/projects/afya360-intelligence",
+      "width": 1440,
+      "h1": "AFYA360 Intelligence",
+      "badImages": 0
+    },
+    {
+      "path": "/projects#additional-projects",
+      "width": 1440,
+      "h1": "Technology built for real business challenges.",
+      "badImages": 0
+    },
+    {
+      "path": "/about",
+      "width": 1440,
+      "h1": "A consultancy built around the people who run the system.",
+      "badImages": 0
+    },
+    {
+      "path": "/contact",
+      "width": 1440,
+      "h1": "Tell us what you need to improve.",
+      "badImages": 0
+    },
+    {
+      "path": "/labs",
+      "width": 1440,
+      "h1": "Defensive engineering research.",
+      "badImages": 0
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "h1": "Build smarter.Operate better.Stay secure.",
+      "badImages": 0,
+      "casePosition": 1038.625
+    },
+    {
+      "path": "/services",
+      "width": 390,
+      "h1": "Start with the work you need to improve.",
+      "badImages": 0
+    },
+    {
+      "path": "/website-design",
+      "width": 390,
+      "h1": "Websites & Digital Commerce",
+      "badImages": 0
+    },
+    {
+      "path": "/automation",
+      "width": 390,
+      "h1": "Business & AI Automation",
+      "badImages": 0
+    },
+    {
+      "path": "/erp-systems",
+      "width": 390,
+      "h1": "ERP & Business Systems",
+      "badImages": 0
+    },
+    {
+      "path": "/data-intelligence",
+      "width": 390,
+      "h1": "Data & Decision Intelligence",
+      "badImages": 0
+    },
+    {
+      "path": "/cybersecurity",
+      "width": 390,
+      "h1": "Cybersecurity",
+      "badImages": 0
+    },
+    {
+      "path": "/it-infrastructure",
+      "width": 390,
+      "h1": "IT Infrastructure & Managed Support",
+      "badImages": 0
+    },
+    {
+      "path": "/industries",
+      "width": 390,
+      "h1": "Technology shaped around the work.",
+      "badImages": 0
+    },
+    {
+      "path": "/projects",
+      "width": 390,
+      "h1": "Technology built for real business challenges.",
+      "badImages": 0
+    },
+    {
+      "path": "/projects/prochain-intelligence",
+      "width": 390,
+      "h1": "Prochain Intelligence",
+      "badImages": 0
+    },
+    {
+      "path": "/projects/veterinary-systems",
+      "width": 390,
+      "h1": "NASCAH Veterinary Hospital",
+      "badImages": 0
+    },
+    {
+      "path": "/projects/afya360-intelligence",
+      "width": 390,
+      "h1": "AFYA360 Intelligence",
+      "badImages": 0
+    },
+    {
+      "path": "/projects#additional-projects",
+      "width": 390,
+      "h1": "Technology built for real business challenges.",
+      "badImages": 0
+    },
+    {
+      "path": "/about",
+      "width": 390,
+      "h1": "A consultancy built around the people who run the system.",
+      "badImages": 0
+    },
+    {
+      "path": "/contact",
+      "width": 390,
+      "h1": "Tell us what you need to improve.",
+      "badImages": 0
+    },
+    {
+      "path": "/labs",
+      "width": 390,
+      "h1": "Defensive engineering research.",
+      "badImages": 0
+    }
+  ],
+  "errors": []
+}

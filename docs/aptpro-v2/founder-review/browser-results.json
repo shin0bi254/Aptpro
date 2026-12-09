@@ -1,0 +1,13 @@
+{
+  "routes": 32,
+  "layouts": 160,
+  "axeScans": 47,
+  "errors": [],
+  "interactions": [
+    "Keyboard menu, escape and FAQ at 390",
+    "Keyboard menu, escape and FAQ at 1440",
+    "All seven enquiry events observed; only allowlisted dimensions transmitted",
+    "Service preselection, native validation, real unconfigured 503, retained retry, real handler acceptance with isolated provider",
+    "Legacy redirects and unknown route status"
+  ]
+}

@@ -17,7 +17,7 @@ export const services = [
       },
       {
         title: "Catalogue and checkout",
-        text: "Agree stock ownership, delivery areas and payment confirmation before connecting a catalogue to checkout.",
+        text: "Agree stock ownership and delivery areas, then scope M-Pesa confirmation and reconciliation before connecting a catalogue to checkout.",
       },
       {
         title: "Analytics and maintenance",
@@ -38,8 +38,8 @@ export const services = [
         text: "Trial a purchase or enquiry with staff and provide an editing guide.",
       },
     ],
-    evidence: "Website support in practice",
-    href: "/projects/service-website",
+    evidence: "Compare M-Pesa options for a website",
+    href: "/resources/mpesa-websites",
     flow: [
       "A buyer finds a product",
       "Checks delivery options",
@@ -132,8 +132,8 @@ export const services = [
         text: "Observe staff completing acceptance scenarios before opening the next module.",
       },
     ],
-    evidence: "Explore veterinary systems work",
-    href: "/projects/veterinary-systems",
+    evidence: "Prepare an ERP selection brief",
+    href: "/resources/choosing-an-erp",
     flow: ["Order approved", "Stock received", "Accounts reconciled"],
   },
   {
@@ -158,7 +158,7 @@ export const services = [
       },
       {
         title: "Assisted exploration",
-        text: "Let analysts explore documented measures with AI assistance while keeping source permissions and human review in place.",
+        text: "Explore documented measures and geospatial patterns with appropriate source permissions. AI-assisted answers require analyst review.",
       },
     ],
     stages: [
@@ -175,8 +175,8 @@ export const services = [
         text: "Have decision owners reproduce selected figures and test alternative assumptions.",
       },
     ],
-    evidence: "Read the ERP selection guide",
-    href: "/resources/choosing-an-erp",
+    evidence: "Explore technology for consulting firms",
+    href: "/industries/professional-services",
     flow: ["Source records", "Defined measures", "Management decision"],
   },
   {
@@ -262,10 +262,67 @@ export const services = [
         text: "Agree service hours, escalation, monitoring, maintenance windows and separately billed on-site visits.",
       },
     ],
-    evidence: "See local imaging infrastructure work",
-    href: "/projects/veterinary-systems",
+    evidence: "Plan connectivity across Nairobi locations",
+    href: "/nairobi",
     flow: ["Site assessed", "Fault isolated", "Service restored"],
   },
 ] as const;
 
 export type Service = (typeof services)[number];
+
+export const serviceActions = [
+  {
+    slug: "website-design",
+    label: "Request a website quote",
+    work: [["Tesni Energies website support", "/projects/service-website"]],
+  },
+  {
+    slug: "automation",
+    label: "Automate my business",
+    work: [
+      [
+        "Consulting assessments and reporting at Prochain Intelligence",
+        "/projects/prochain-intelligence",
+      ],
+    ],
+  },
+  {
+    slug: "erp-systems",
+    label: "Discuss an ERP implementation",
+    work: [
+      [
+        "NASCAH clinical records, inventory and billing",
+        "/projects/veterinary-systems",
+      ],
+    ],
+  },
+  {
+    slug: "data-intelligence",
+    label: "Discuss a data intelligence platform",
+    work: [
+      [
+        "Prochain Intelligence procurement assessments",
+        "/projects/prochain-intelligence",
+      ],
+      [
+        "AFYA360 pharmaceutical decision intelligence",
+        "/projects/afya360-intelligence",
+      ],
+    ],
+  },
+  {
+    slug: "cybersecurity",
+    label: "Request a cybersecurity assessment",
+    work: [["NETAFANDE endpoint research", "/labs/netafande"]],
+  },
+  {
+    slug: "it-infrastructure",
+    label: "Request managed IT support",
+    work: [
+      [
+        "Imaging infrastructure at NASCAH Veterinary Hospital",
+        "/projects/veterinary-systems",
+      ],
+    ],
+  },
+] as const;

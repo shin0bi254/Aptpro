@@ -1,5 +1,8 @@
 # Commercial transformation
 
+This is the phase-one record at commit 9ea7738. Refer to the [founder release report](founder-review/FINAL-RELEASE-REPORT.md) for current project attribution, approval and deployment information.
+
+
 The feature branch is `feature/aptpro-v2-commercial-transformation`. Work stayed local. Next exports the public pages, metadata routes and social PNGs. The existing Cloudflare Workers asset deployment gains a small Worker for enquiries and conversion events. Pages Functions would require a different hosting target. A live Next server, lead database and external analytics script are unnecessary.
 
 ## Local preview

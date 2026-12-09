@@ -1,6 +1,11 @@
 import { notFound } from "next/navigation";
 import { articles } from "@/lib/editorial";
-import { createRouteMetadata } from "@/lib/site-config";
+import { JsonLd } from "@/components/SeoSections";
+import {
+  absoluteUrl,
+  createRouteMetadata,
+  siteConfig,
+} from "@/lib/site-config";
 import { Intro, Section, End } from "@/components/Commercial";
 export const dynamicParams = false;
 export const generateStaticParams = () =>
@@ -25,6 +30,22 @@ export default async function Page({ params }: Props) {
           text={a.description}
         />
       </div>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: a.title,
+          description: a.description,
+          inLanguage: "en-KE",
+          mainEntityOfPage: absoluteUrl("/resources/" + slug),
+          image: absoluteUrl("/social/resources-" + slug + ".png"),
+          author: {
+            "@type": "Organization",
+            name: siteConfig.businessName,
+            "@id": absoluteUrl("/#organization"),
+          },
+        }}
+      />
       <article className="reader">
         {a.sections.map((s) => (
           <Section key={s.title} title={s.title}>

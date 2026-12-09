@@ -38,8 +38,8 @@ const mainRoutes = [
   [
     "/projects",
     "Our Work",
-    "Selected technology implementations in Kenya",
-    "Explore the scope and status of veterinary imaging, business systems development and service website support.",
+    "AptPro projects in enterprise software and decision intelligence",
+    "See how AptPro approaches procurement analytics, veterinary systems, pharmaceutical decision intelligence and digital commerce. Explore each project's delivery status.",
   ],
   [
     "/industries",
@@ -62,7 +62,7 @@ const mainRoutes = [
   [
     "/nairobi",
     "Nairobi",
-    "Technology consultancy for Nairobi businesses",
+    "Custom software development and IT consulting in Nairobi",
     "Plan mobile enquiries, branch connectivity, payment reconciliation and phased systems delivery with a Nairobi-based technology consultancy.",
   ],
   [
@@ -136,7 +136,10 @@ export function createRouteMetadata(path: string): Metadata {
     description,
     alternates: { canonical: absoluteUrl(path) },
     openGraph: {
-      type: "website",
+      type:
+        path.startsWith("/resources/") || path.startsWith("/projects/")
+          ? "article"
+          : "website",
       title,
       description,
       siteName: siteConfig.businessName,

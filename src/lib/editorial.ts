@@ -116,41 +116,4 @@ export const articles = [
   },
 ];
 
-export const caseStudies = [
-  {
-    slug: "veterinary-systems",
-    title: "Connecting veterinary imaging and clinical workflows",
-    sector: "Veterinary systems",
-    status: "Implemented imaging support · ERP in development",
-    context:
-      "A clinical team needs to retrieve a study while reception and accounts follow the same case through to billing.",
-    challenge:
-      "Imaging equipment and clinical workstations need a consistent way to organise and find studies. Separate inventory and billing records add another handover.",
-    solution:
-      "The imaging work configured Orthanc PACS and DICOM connectivity for local access to studies from CT, X-ray and ultrasound workflows.",
-    implementation:
-      "Separate ERP work covers case-centred records, inventory, billing and role-based access. The repository records active development. Laboratory interfaces and intranet rollout were in planning.",
-    outcome:
-      "Local imaging configuration and support were implemented. Hospital-wide ERP acceptance and measured clinical outcomes have not been established.",
-    service: "erp-systems",
-    flow: ["Study acquired", "Study indexed", "Clinician retrieves"],
-  },
-  {
-    slug: "service-website",
-    title: "Making solar installation services easier to find",
-    sector: "Website support",
-    status: "Implemented support",
-    context:
-      "A solar business serves households and commercial buyers with different installation, maintenance and storage requirements.",
-    challenge:
-      "Prospective buyers needed a clearer route from a service description to the right conversation.",
-    solution:
-      "Website support addressed WordPress faults and reorganised service information around the work a customer needed.",
-    implementation:
-      "The work distinguished residential and commercial services, clarified maintenance and consultation routes, and reviewed the enquiry journey.",
-    outcome:
-      "The repository records troubleshooting and service-structure support. There are no verified conversion figures or evidence of a completed online checkout.",
-    service: "website-design",
-    flow: ["Buyer need", "Service detail", "Consultation"],
-  },
-];
+export { caseStudies } from "./case-studies";

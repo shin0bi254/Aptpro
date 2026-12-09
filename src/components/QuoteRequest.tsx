@@ -1,14 +1,45 @@
 "use client";
-import { useSyncExternalStore, useRef, useState } from "react";
-import { serviceOptions, budgets, methods } from "@/lib/enquiry-options";
+import { useEffect, useSyncExternalStore, useRef, useState } from "react";
+import {
+  serviceOptions,
+  projectOptions,
+  budgets,
+  methods,
+} from "@/lib/enquiry-options";
 import { track } from "./ConversionEvents";
 const subscribe = () => () => {};
 function initialService() {
   const value = new URLSearchParams(location.search).get("service");
   return serviceOptions.some((s) => s.slug === value) ? value || "" : "";
 }
+function initialProject() {
+  const value = new URLSearchParams(location.search).get("project");
+  return projectOptions.find((p) => p.slug === value)?.slug || "";
+}
 export function QuoteRequest() {
   const preset = useSyncExternalStore(subscribe, initialService, () => "");
+  const project = useSyncExternalStore(subscribe, initialProject, () => "");
+  const projectName = projectOptions.find((p) => p.slug === project)?.name;
+  const [available, setAvailable] = useState<boolean | null>(null);
+  useEffect(() => {
+    let active = true;
+    async function check() {
+      try {
+        const reply = await fetch("/api/enquiries/status", {
+          cache: "no-store",
+          signal: AbortSignal.timeout(4000),
+        });
+        const enabled = reply.ok && (await reply.json()).available === true;
+        if (active) setAvailable(enabled);
+      } catch {
+        if (active) setAvailable(false);
+      }
+    }
+    void check();
+    return () => {
+      active = false;
+    };
+  }, []);
   const [service, setService] = useState(""),
     [method, setMethod] = useState("Email"),
     [busy, setBusy] = useState(false),
@@ -19,10 +50,24 @@ export function QuoteRequest() {
     lock = useRef(false),
     attempt = useRef({ payload: "", id: "" });
 
+  const selectedService = service || preset;
+  const serviceName = serviceOptions.find(
+    (s) => s.slug === selectedService,
+  )?.name;
+  const subject = projectName
+    ? "A project like " + projectName
+    : serviceName || "Project enquiry";
+  const chat =
+    "https://wa.me/254721494510?text=" +
+    encodeURIComponent(
+      "Hello AptPro, I would like to discuss " + subject + ".",
+    );
+  const email =
+    "mailto:info@aptpro.co.ke?subject=" + encodeURIComponent(subject);
   function first() {
     if (!started.current) {
       started.current = true;
-      track("form_start");
+      track("form_start", selectedService);
     }
   }
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -54,7 +99,7 @@ export function QuoteRequest() {
       if (response.status === 202) {
         setSuccess(true);
         setNotice(result.message);
-        track("submission_success");
+        track("submission_success", selectedService);
       } else {
         setNotice(result.message || "We could not confirm delivery.");
         setErrors(result.fields || {});
@@ -62,13 +107,13 @@ export function QuoteRequest() {
           Object.keys(result.fields || {})[0],
         );
         if (field instanceof HTMLElement) field.focus();
-        track("submission_failure");
+        track("submission_failure", selectedService);
       }
     } catch {
       setNotice(
         "We could not confirm delivery. Your details are still here. Retry, email us or use WhatsApp.",
       );
-      track("submission_failure");
+      track("submission_failure", selectedService);
     } finally {
       lock.current = false;
       setBusy(false);
@@ -92,17 +137,45 @@ export function QuoteRequest() {
   return (
     <div>
       <h2>Project enquiry</h2>
-      <p>All fields are required except telephone when you choose email.</p>
+      {projectName && (
+        <p>
+          <strong>Project of interest</strong> · {projectName}
+        </p>
+      )}
+      {available !== true && (
+        <>
+          <p>
+            {available === false
+              ? "Contact AptPro directly for a project quote."
+              : "You can reach AptPro directly by WhatsApp or email."}
+          </p>
+          <div className="actions">
+            <a className="button" href={chat}>
+              Request a quote on WhatsApp
+            </a>
+            <a className="text-link" href={email}>
+              Email a project brief ↗
+            </a>
+          </div>
+        </>
+      )}
+      {available && !success && (
+        <p>
+          Tell us your name, email and what you need. You can agree a budget
+          during discovery.
+        </p>
+      )}
       <div role="status" aria-live="polite">
         {notice && <p className={success ? "" : "notice"}>{notice}</p>}
       </div>
-      {!success && (
+      {available && !success && (
         <form
           method="post"
           action="/api/enquiries"
           onSubmit={submit}
           onChange={first}
         >
+          {project && <input type="hidden" name="project" value={project} />}
           <label>
             Full name
             <input
@@ -114,11 +187,10 @@ export function QuoteRequest() {
             {error("name")}
           </label>
           <label>
-            Company or organisation
+            Company or organisation (optional)
             <input
               {...attrs("company")}
               autoComplete="organization"
-              required
               maxLength={150}
             />
             {error("company")}
@@ -170,10 +242,7 @@ export function QuoteRequest() {
           </label>
           <label>
             Estimated budget
-            <select {...attrs("budget")} required defaultValue="">
-              <option value="" disabled>
-                Select a range
-              </option>
+            <select {...attrs("budget")} defaultValue="To be agreed">
               {budgets.map((b) => (
                 <option key={b}>{b}</option>
               ))}

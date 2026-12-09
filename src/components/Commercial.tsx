@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import { services, type Service } from "@/lib/services";
 import { prices, approvedForPublication } from "@/lib/pricing";
-import { caseStudies } from "@/lib/editorial";
+import { FlagshipWork } from "./Portfolio";
+import { serviceActions } from "@/lib/services";
 import { Breadcrumbs, ServiceSchema } from "./SeoSections";
 import { HeroNetwork } from "./BrandMotif";
 const icons = [
@@ -26,18 +27,26 @@ const icons = [
 ];
 export function Quote({
   service,
-  label = "Get a Project Quote",
+  project,
+  label,
 }: {
   service?: string;
+  project?: string;
   label?: string;
 }) {
+  const params = new URLSearchParams();
+  if (service) params.set("service", service);
+  if (project) params.set("project", project);
+  const action = serviceActions.find((a) => a.slug === service);
   return (
     <a
       data-quote
       className="button"
-      href={service ? "/contact?service=" + service : "/contact"}
+      href={params.size ? "/contact?" + params : "/contact"}
     >
-      {label}
+      {label ||
+        (project ? "Discuss a similar project" : action?.label) ||
+        "Get a Project Quote"}
       <ArrowUpRight size={17} />
     </a>
   );
@@ -153,27 +162,7 @@ export function Problems() {
   );
 }
 export function Work() {
-  return (
-    <div className="work">
-      {caseStudies.map((c) => (
-        <article key={c.slug}>
-          <Flow
-            labels={c.flow}
-            caption={c.sector + " · workflow illustration"}
-          />
-          <div>
-            <small>{c.status}</small>
-            <h3>
-              <a href={"/projects/" + c.slug}>
-                {c.title} <ArrowUpRight size={20} />
-              </a>
-            </h3>
-            <p>{c.context}</p>
-          </div>
-        </article>
-      ))}
-    </div>
-  );
+  return <FlagshipWork />;
 }
 export function Section({
   title,
@@ -230,9 +219,11 @@ export function Pricing({ service }: { service?: string }) {
 }
 export function End({
   service,
+  project,
   title = "What would you like to improve?",
 }: {
   service?: string;
+  project?: string;
   title?: string;
 }) {
   return (
@@ -241,7 +232,7 @@ export function End({
         <p className="eyebrow">Discuss your project</p>
         <h2>{title}</h2>
       </div>
-      <Quote service={service} />
+      <Quote service={service} project={project} />
     </section>
   );
 }
@@ -286,7 +277,7 @@ export function ServicePage({ service: s }: { service: Service }) {
               <p className="eyebrow">Available service</p>
               <h1>{s.name}</h1>
               <p className="lead">{s.headline}</p>
-              <Quote service={s.slug} label="Discuss this service" />
+              <Quote service={s.slug} />
             </div>
             <Flow labels={s.flow} caption="Illustrative workflow" />
           </div>
@@ -341,6 +332,18 @@ export function ServicePage({ service: s }: { service: Service }) {
           </p>
         </Section>
       )}
+      <Section title="Related work">
+        <div className="rows">
+          {serviceActions
+            .find((a) => a.slug === s.slug)
+            ?.work.map(([name, href]) => (
+              <a key={href} href={href}>
+                <strong>{name}</strong>
+                <ArrowRight size={18} />
+              </a>
+            ))}
+        </div>
+      </Section>
       <div className="wrap evidence">
         <a href={s.href}>
           {s.evidence} <ArrowRight size={18} />

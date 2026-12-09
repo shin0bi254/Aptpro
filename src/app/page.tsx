@@ -9,9 +9,9 @@ import {
   Problems,
   Quote,
   Section,
-  Work,
 } from "@/components/Commercial";
 import { FaqSection } from "@/components/SeoSections";
+import { HomeProjectHighlights } from "@/components/Portfolio";
 import { Founder } from "@/components/Founder";
 export const metadata = createRouteMetadata("/");
 export default function Home() {
@@ -53,14 +53,17 @@ export default function Home() {
           />
         </div>
       </div>
+      <Section
+        title="Technology built for real business challenges."
+        kicker="Our work"
+      >
+        <HomeProjectHighlights />
+      </Section>
       <Section title="Where does work slow down?" kicker="Business problems">
         <Problems />
       </Section>
       <Section title="Six ways we can help" kicker="Services">
         <Pillars />
-      </Section>
-      <Section title="Selected implementation work" kicker="Our work">
-        <Work />
       </Section>
       <Section title="Built around the way Kenya does business">
         <Cards

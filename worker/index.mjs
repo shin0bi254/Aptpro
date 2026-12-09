@@ -1,6 +1,9 @@
 import options from "../src/lib/enquiry-options.json" with { type: "json" };
 
 const events = new Set([
+  "page_view",
+  "site_entry",
+  "case_engaged",
   "quote_click",
   "whatsapp_click",
   "email_click",
@@ -10,6 +13,15 @@ const events = new Set([
   "submission_failure",
 ]);
 const services = new Set([...options.services.map((s) => s.slug), "unsure"]);
+const projects = new Map(options.projects.map((p) => [p.slug, p.name]));
+function deliveryAvailable(env) {
+  return Boolean(
+    env.RESEND_API_KEY &&
+      env.ENQUIRY_FROM &&
+      env.ENQUIRY_TO &&
+      env.ENQUIRY_LIMIT,
+  );
+}
 const headers = {
   "Cache-Control": "no-store",
   "X-Content-Type-Options": "nosniff",
@@ -59,8 +71,10 @@ function validate(b) {
     message = clean(b.message, 3000, true);
   const fields = {};
   if (!name) fields.name = "Enter your name (up to 100 characters).";
-  if (!company)
-    fields.company = "Enter your organisation or write Independent.";
+  if (b.company && !company)
+    fields.company = "Enter a shorter organisation name.";
+  if (b.project && !projects.has(b.project))
+    fields.project = "Choose a recognised project.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     fields.email = "Enter a valid email address.";
   if (
@@ -86,6 +100,7 @@ function validate(b) {
       email,
       telephone,
       service: b.service,
+      ...(b.project ? { project: projects.get(b.project) } : {}),
       budget: b.budget,
       method: b.method,
       message,
@@ -94,6 +109,10 @@ function validate(b) {
 }
 export async function handle(request, env, send = fetch) {
   const url = new URL(request.url);
+  if (url.pathname === "/api/enquiries/status") {
+    if (request.method !== "GET") return reply(405, "Use GET.");
+    return Response.json({ available: deliveryAvailable(env) }, { headers });
+  }
   if (!["/api/enquiries", "/api/events"].includes(url.pathname))
     return env.ASSETS.fetch(request);
   if (request.method !== "POST") return reply(405, "Use the enquiry form.");
@@ -112,12 +131,21 @@ export async function handle(request, env, send = fetch) {
   if (telemetry) {
     if (
       !events.has(b.event) ||
-      (b.service !== undefined && !services.has(b.service))
+      (b.service !== undefined && !services.has(b.service)) ||
+      (b.project !== undefined && !projects.has(b.project)) ||
+      (b.source !== undefined && !options.sourceGroups.includes(b.source)) ||
+      (b.page !== undefined && !options.pageGroups.includes(b.page))
     )
       return reply(400, "Unknown event.");
     if (!env.CONVERSIONS) return reply(503, "Measurement unavailable.");
     env.CONVERSIONS.writeDataPoint({
-      blobs: [b.event, b.service || ""],
+      blobs: [
+        b.event,
+        b.service || "",
+        b.project || "",
+        b.source || "",
+        b.page || "",
+      ],
       doubles: [1],
     });
     return new Response(null, { status: 204, headers });
@@ -132,7 +160,7 @@ export async function handle(request, env, send = fetch) {
   const { fields, body } = validate(b);
   if (Object.keys(fields).length)
     return reply(422, "Check the highlighted fields.", { fields });
-  if (!env.RESEND_API_KEY || !env.ENQUIRY_FROM || !env.ENQUIRY_TO)
+  if (!deliveryAvailable(env))
     return reply(
       503,
       "Email delivery is unavailable. Please retry later or use WhatsApp or email.",
