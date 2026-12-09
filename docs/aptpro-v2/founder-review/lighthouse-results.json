@@ -1,0 +1,47 @@
+{
+  "/contact": {
+    "version": "13.7.0",
+    "scores": {
+      "performance": 99,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcpMs": 1005.735,
+    "tbtMs": 97.99999999999989
+  },
+  "/erp-systems": {
+    "version": "13.7.0",
+    "scores": {
+      "performance": 92,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcpMs": 974.4527,
+    "tbtMs": 352.5
+  },
+  "/": {
+    "version": "13.7.0",
+    "scores": {
+      "performance": 93,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcpMs": 1705.77915,
+    "tbtMs": 293,
+    "firstExpandedBuildPerformance": 87
+  },
+  "/projects/prochain-intelligence": {
+    "version": "13.7.0",
+    "scores": {
+      "performance": 97,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcpMs": 1113.54555,
+    "tbtMs": 201.99999999999977
+  }
+}

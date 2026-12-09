@@ -1,0 +1,74 @@
+[
+  {
+    "page": "Original homepage",
+    "version": "13.7.0",
+    "formFactor": "mobile",
+    "throttling": "simulate",
+    "scores": {
+      "performance": 78,
+      "accessibility": 96,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 1052.468,
+      "largest-contentful-paint": 1052.468,
+      "total-blocking-time": 1005.7660000000001,
+      "cumulative-layout-shift": 0
+    }
+  },
+  {
+    "page": "Homepage",
+    "version": "13.7.0",
+    "formFactor": "mobile",
+    "throttling": "simulate",
+    "scores": {
+      "performance": 97,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 1372.3904,
+      "largest-contentful-paint": 1372.3904,
+      "total-blocking-time": 174,
+      "cumulative-layout-shift": 0
+    }
+  },
+  {
+    "page": "ERP",
+    "version": "13.7.0",
+    "formFactor": "mobile",
+    "throttling": "simulate",
+    "scores": {
+      "performance": 92,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 1201.8764999999999,
+      "largest-contentful-paint": 1201.8764999999999,
+      "total-blocking-time": 338,
+      "cumulative-layout-shift": 0
+    }
+  },
+  {
+    "page": "Contact",
+    "version": "13.7.0",
+    "formFactor": "mobile",
+    "throttling": "simulate",
+    "scores": {
+      "performance": 99,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 1104.696,
+      "largest-contentful-paint": 1104.696,
+      "total-blocking-time": 103,
+      "cumulative-layout-shift": 0
+    }
+  }
+]

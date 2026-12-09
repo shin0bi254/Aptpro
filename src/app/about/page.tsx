@@ -1,74 +1,50 @@
-import type { Metadata } from "next";
-import { ConsultationCta, CredibilityCard, PageHero } from "@/components/PageSections";
-import { Breadcrumbs, ContentGrid, RelatedLinks } from "@/components/SeoSections";
-import { SiteShell } from "@/components/SiteChrome";
-import { createRouteMetadata, positioning, workingApproach } from "@/lib/site-content";
-
-export const metadata: Metadata = createRouteMetadata("/about");
-
-export default function AboutPage() {
+import { Intro, Section, End } from "@/components/Commercial";
+import { createRouteMetadata } from "@/lib/site-config";
+import { FounderPhotograph } from "@/components/Founder";
+export const metadata = createRouteMetadata("/about");
+export default function Page() {
   return (
-    <SiteShell>
-      <main>
-        <Breadcrumbs items={[{href:"/about",label:"About"}]} />
-        <PageHero
-          eyebrow="About Aptpro"
-          title="A practical Kenyan technology partner for real business operations."
-          text="Aptpro Business & IT Solutions is a technology consultancy based in Kenya. We combine website development, software engineering, cybersecurity engineering, endpoint security, AI/data systems, automation and infrastructure work around the needs of business operations."
+    <>
+      <div className="hero-band">
+        <Intro
+          path="/about"
+          label="About"
+          title="A consultancy built around the people who run the system."
+          text="AptPro Business & IT Solutions designs, builds, secures and improves business systems from Nairobi, Kenya."
         />
-
-        <section className="section-shell about-story">
-          <div>
-            <p className="eyebrow">How Aptpro thinks</p>
-            <h2>Technology should make work clearer, safer and easier to support.</h2>
-          </div>
-          <div className="about-copy">
-            <p>
-              Aptpro works with growing organizations that need dependable technology without
-              unnecessary complexity. The work starts by understanding how staff serve customers,
-              manage records, communicate, hand over work and make decisions.
-            </p>
-            <p>
-              That operating view informs the technical work: support routines, secure access,
-              better systems, websites, networks, infrastructure and documentation that people can
-              actually use after launch.
-            </p>
-          </div>
-        </section>
-
-        <section className="section-shell credibility-grid">
-          {positioning.map((item) => (
-            <CredibilityCard key={item.title} title={item.title} detail={item.detail} />
-          ))}
-        </section>
-
-        <section className="approach-section">
-          <div className="section-shell">
-            <div className="section-heading compact">
-              <p className="eyebrow">Working style</p>
-              <h2>Plain-language delivery with technical discipline behind it.</h2>
-            </div>
-            <div className="timeline">
-              {workingApproach.map((item, index) => (
-                <article key={item.step}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <h3>{item.step}</h3>
-                  <p>{item.detail}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <ContentGrid title="Engineering and procurement expectations" blocks={[
-          {title:"Requirements before implementation",text:"Identify stakeholders, workflows and acceptance criteria. Define the scope and dependencies before choosing architecture or committing to a release. This applies to a company website as well as a larger business system."},
-          {title:"Controlled change and handover",text:"Where relevant, scope access roles, data preparation, testing, migration and release planning. Agree documentation, training, rollback or recovery responsibilities and support ownership."},
-          {title:"Kenya first, regional work by scope",text:"Kenya is Aptpro’s primary market. Remote discovery, website delivery and selected technical work can be scoped for organisations across East Africa. On-site requirements depend on location."},
-          {title:"Evidence with honest status",text:"Public work distinguishes active development, implemented support, planning and concepts. Veterinary ERP and PACS experience show the connection between software requirements and the operating environment."},
-        ]} />
-        <RelatedLinks links={[{href:"/website-design",label:"Professional websites for Kenyan businesses"},{href:"/projects",label:"Review public engineering experience"},{href:"/industries",label:"Explore industry operating requirements"},{href:"/contact",label:"Discuss scope and technical requirements"}]} />
-        <ConsultationCta />
-      </main>
-    </SiteShell>
+      </div>
+      <Section title="Ted Gachunu Nganga">
+        <FounderPhotograph />
+        <p className="lead">
+          Founder, cybersecurity engineer, software developer and technology
+          implementation specialist.
+        </p>
+        <p className="measure">
+          In his work at NASCAH Veterinary Hospital, Ted has supported the
+          imaging systems and day-to-day IT operations that clinical teams
+          depend on. That experience shapes how he approaches software: trace a
+          real handover, understand who needs access and agree how people will
+          work when a system is unavailable.
+        </p>
+        <p className="measure">
+          His work on Prochain Intelligence brings the same discipline to
+          procurement consulting, connecting assessment evidence to financial
+          models and management review. AFYA360 explores how analysts can test
+          pharmaceutical supply assumptions before presenting an investment or
+          procurement scenario.
+        </p>
+      </Section>
+      <Section title="Why AptPro exists">
+        <p className="measure">
+          A customer can send an enquiry in seconds. Inside the business,
+          someone still has to check stock, approve a quotation, confirm payment
+          and account for the sale. AptPro helps organisations connect those
+          steps, whether the first change is a better website or a new business
+          system.
+        </p>
+        <a href="/projects">Explore implementation work ↗</a>
+      </Section>
+      <End />
+    </>
   );
 }

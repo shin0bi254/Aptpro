@@ -1,0 +1,79 @@
+{
+  "services": [
+    {
+      "slug": "website-design",
+      "name": "Websites & Digital Commerce"
+    },
+    {
+      "slug": "automation",
+      "name": "Business & AI Automation"
+    },
+    {
+      "slug": "erp-systems",
+      "name": "ERP & Business Systems"
+    },
+    {
+      "slug": "data-intelligence",
+      "name": "Data & Decision Intelligence"
+    },
+    {
+      "slug": "cybersecurity",
+      "name": "Cybersecurity"
+    },
+    {
+      "slug": "it-infrastructure",
+      "name": "IT Infrastructure & Managed Support"
+    }
+  ],
+  "budgets": [
+    "To be agreed",
+    "Under KES 50,000",
+    "KES 50,000–150,000",
+    "KES 150,000–500,000",
+    "Over KES 500,000"
+  ],
+  "methods": [
+    "Email",
+    "Telephone",
+    "WhatsApp"
+  ],
+  "projects": [
+    {
+      "slug": "prochain-intelligence",
+      "name": "Prochain Intelligence"
+    },
+    {
+      "slug": "veterinary-systems",
+      "name": "NASCAH Veterinary Hospital"
+    },
+    {
+      "slug": "afya360-intelligence",
+      "name": "AFYA360 Intelligence"
+    },
+    {
+      "slug": "service-website",
+      "name": "Tesni Energies"
+    }
+  ],
+  "sourceGroups": [
+    "direct",
+    "search",
+    "social",
+    "referral",
+    "campaign",
+    "unknown"
+  ],
+  "pageGroups": [
+    "home",
+    "services",
+    "service",
+    "portfolio",
+    "case",
+    "contact",
+    "industry",
+    "resource",
+    "about",
+    "labs",
+    "other"
+  ]
+}

@@ -1,56 +1,21 @@
-# Aptpro Business & IT Solutions Website
+# AptPro Business & IT Solutions
 
-Multi-page marketing website for Aptpro Business & IT Solutions, built with Next.js App Router and Tailwind CSS.
+AptPro's consultancy website uses Next.js App Router with static export. A Cloudflare Worker receives project enquiries and records non-sensitive conversion events.
 
-## Local Development
+## Run locally
 
-```bash
-npm install
-npm run dev
-```
+Use Node 24 and install the locked dependencies with `npm ci`. Run `npm run dev` to edit pages. To preview the complete application, including the local Worker, run these commands in PowerShell.
 
-Open `http://localhost:3000`.
-
-## Production Build
-
-```bash
+```powershell
+$env:CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV = 'false'
 npm run build
+npm run preview
 ```
 
-The project is configured with `output: "export"` in `next.config.ts`, so the static production output is generated in:
+Open http://127.0.0.1:8787. Stop the local preview before rebuilding on Windows.
 
-```text
-out
-```
+## Content and release
 
-## Cloudflare Workers Static Assets
+Public contact details, metadata and canonical routes live in `src/lib/site-config.ts`. Edit service scopes in `src/lib/services.ts`, articles in `src/lib/editorial.ts` and named case material in `src/lib/case-studies.ts`, and the approval-gated pricing schedule in `src/lib/pricing.ts`.
 
-Use these settings for the connected Cloudflare build:
-
-- Build command: `npm run build`
-- Deploy command: `npx wrangler deploy`
-- Static assets directory: `out`
-- Node.js version: use the current LTS version supported by Cloudflare Pages for this project
-
-Wrangler is configured in `wrangler.jsonc` to deploy the generated `out` directory as static assets. This project does not use OpenNext, SSR, middleware, API routes, or server-side runtime functions.
-
-No backend is required for the current website. The quote form prepares an email or WhatsApp enquiry in the visitor's own app when verified contact details are configured.
-
-## Editable Business Information
-
-Verified public contact details are centralized in `src/lib/site-config.ts`:
-
-- `contact.whatsappNumber`
-- `contact.phoneNumber`
-- `contact.email`
-- `contact.location`
-
-Production metadata, canonical URLs, sitemap routes, and public contact values are centralized in `src/lib/site-config.ts`. Operational domain, DNS, mail, and redirect notes are recorded in `docs/production-configuration.md`.
-
-Do not add unverified clients, awards, certifications, statistics, partnerships, or project outcomes.
-
-## Environment Variables
-
-No public runtime environment variables are required for the static website.
-
-The repository currently contains Prisma-related files and a local database environment entry. These are not used by the static marketing page. Do not commit real production secrets.
+Cloudflare serves `out` and routes API requests to `worker/index.mjs`. Enquiry delivery requires provider credentials. Follow the [implementation notes](docs/aptpro-v2/IMPLEMENTATION.md) for configuration and the [release checklist](docs/aptpro-v2/RELEASE-CHECKLIST.md) for phase-one history. The [founder release report](docs/aptpro-v2/founder-review/FINAL-RELEASE-REPORT.md) records the current portfolio, production procedure and outstanding mail configuration. Existing domain and mail configuration is recorded in [production configuration](docs/production-configuration.md).
