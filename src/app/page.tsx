@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { OperationsVisual, SignalDivider, IconGlyph } from "@/components/BrandMotif";
+import { HeroNetwork, SignalDivider, IconGlyph } from "@/components/BrandMotif";
 import { ConsultationCta, SolutionCard } from "@/components/PageSections";
 import { CapabilityStrip, CaseStudyTabs, NumberedStep } from "@/components/ModernUI";
 import { ContentGrid, RelatedLinks } from "@/components/SeoSections";
@@ -24,6 +24,7 @@ export default function Home() {
     <SiteShell>
       <main id="top">
         <section className="hero">
+          <HeroNetwork />
           <div className="hero-copy">
             <p className="eyebrow">Based in Kenya - supporting growing organizations</p>
             <h1>Websites that convert. Systems that scale. Technology you can trust.</h1>
@@ -52,7 +53,6 @@ export default function Home() {
               <span>IT infrastructure</span>
             </div>
           </div>
-          <OperationsVisual />
         </section>
 
         <SignalDivider tone="dark" />
