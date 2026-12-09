@@ -1,28 +1,12 @@
 import type { Metadata } from "next";
-import { absoluteUrl, siteConfig } from "@/lib/site-config";
-import "./globals.css";
+import { siteConfig } from "@/lib/site-config";
 import { EntitySchema } from "@/components/SeoSections";
-
-const socialImage = [
-  {
-    url: "/opengraph-image",
-    width: 1200,
-    height: 630,
-    alt: "Aptpro Business & IT Solutions landing page preview",
-  },
-];
-
+import { Footer, SiteHeader } from "@/components/SiteChrome";
+import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.canonicalOrigin),
-  title: {
-    default: `${siteConfig.businessName} | Website Design, ERP Systems, Cybersecurity and IT in Kenya`,
-    template: `%s | ${siteConfig.shortName}`,
-  },
+  title: { default: siteConfig.businessName, template: "%s | AptPro" },
   description: siteConfig.description,
-  applicationName: siteConfig.businessName,
-  authors: [{ name: siteConfig.businessName }],
-  creator: siteConfig.businessName,
-  publisher: siteConfig.businessName,
   robots: {
     index: true,
     follow: true,
@@ -33,40 +17,22 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  openGraph: {
-    type: "website",
-    siteName: siteConfig.businessName,
-    title: `${siteConfig.businessName} | Websites, ERP, Cybersecurity and IT`,
-    description: siteConfig.description,
-    url: siteConfig.canonicalOrigin,
-    locale: "en_KE",
-    images: socialImage,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.businessName} | Website Design and Secure Business Technology in Kenya`,
-    description: siteConfig.description,
-    images: ["/opengraph-image"],
-  },
-  alternates: {
-    canonical: absoluteUrl("/"),
-  },
-  icons: {
-    icon: "/icon.png",
-  },
 };
-
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html
-      lang="en"
-      className="h-full antialiased"
-    >
-      <body className="min-h-full"><EntitySchema />{children}</body>
+    <html lang="en-KE">
+      <body>
+        <EntitySchema />
+        <SiteHeader />
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+        <Footer />
+      </body>
     </html>
   );
 }

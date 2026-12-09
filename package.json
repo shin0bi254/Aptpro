@@ -5,8 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "start": "npm run preview",
+    "lint": "eslint",
+    "test": "node --test worker/enquiry.test.mjs",
+    "preview": "npx --yes wrangler@4.137.0 dev --local --ip 127.0.0.1 --port 8787",
+    "typecheck": "tsc --noEmit",
+    "postbuild": "node tools/secure-export.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.47.0",

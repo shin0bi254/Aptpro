@@ -1,233 +1,224 @@
 "use client";
-
-import { FormEvent, useMemo, useState } from "react";
-import { getMailToUrl, getWhatsAppUrl, siteConfig } from "@/lib/site-content";
-
-type Status = {
-  type: "idle" | "error" | "success";
-  message: string;
-};
-
-const contactMethods = ["WhatsApp", "Email"];
-const projectTypes = ["Website design / redesign", "ERP / business system", "Cybersecurity", "IT infrastructure / support", "Automation / integration", "Technical consultation", "Existing system support"];
-const budgetRanges = [
-  "Not sure yet",
-  "Under KES 50,000",
-  "KES 50,000 - 150,000",
-  "KES 150,000 - 500,000",
-  "Above KES 500,000",
-];
-
+import { useSyncExternalStore, useRef, useState } from "react";
+import { serviceOptions, budgets, methods } from "@/lib/enquiry-options";
+import { track } from "./ConversionEvents";
+const subscribe = () => () => {};
+function initialService() {
+  const value = new URLSearchParams(location.search).get("service");
+  return serviceOptions.some((s) => s.slug === value) ? value || "" : "";
+}
 export function QuoteRequest() {
-  const [preferredContact, setPreferredContact] = useState("WhatsApp");
-  const [status, setStatus] = useState<Status>({ type: "idle", message: "" });
-  const isSuccess = status.type === "success";
+  const preset = useSyncExternalStore(subscribe, initialService, () => "");
+  const [service, setService] = useState(""),
+    [method, setMethod] = useState("Email"),
+    [busy, setBusy] = useState(false),
+    [success, setSuccess] = useState(false);
+  const [notice, setNotice] = useState(""),
+    [errors, setErrors] = useState<Record<string, string>>({});
+  const started = useRef(false),
+    lock = useRef(false),
+    attempt = useRef({ payload: "", id: "" });
 
-  const verifiedEmail = Boolean(siteConfig.contact.email);
-  const verifiedWhatsApp = Boolean(siteConfig.contact.whatsappNumber);
-  const canPrepareEnquiry = verifiedEmail || verifiedWhatsApp;
-
-  const fallbackNote = useMemo(() => {
-    if (canPrepareEnquiry) {
-      return "";
+  function first() {
+    if (!started.current) {
+      started.current = true;
+      track("form_start");
     }
-
-    return "Add a verified Aptpro email or WhatsApp number before launch to activate enquiry links.";
-  }, [canPrepareEnquiry]);
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const trap = String(formData.get("company_website") ?? "").trim();
-
-    if (trap) {
-      setStatus({
-        type: "success",
-        message: "Thanks. Your enquiry has been prepared.",
-      });
-      return;
-    }
-
-    const name = String(formData.get("name") ?? "").trim();
-    const organization = String(formData.get("organization") ?? "").trim();
-    const email = String(formData.get("email") ?? "").trim();
-    const phone = String(formData.get("phone") ?? "").trim();
-    const contactMethod = String(formData.get("contactMethod") ?? "").trim();
-    const service = String(formData.get("service") ?? "").trim();
-    const budget = String(formData.get("budget") ?? "").trim();
-    const timeline = String(formData.get("timeline") ?? "").trim();
-    const message = String(formData.get("message") ?? "").trim();
-
-    if (!name || !organization || !contactMethod || !service || !message || (contactMethod === "Email" && !email)) {
-      setStatus({
-        type: "error",
-        message: "Please complete the required fields before preparing your enquiry.",
-      });
-      return;
-    }
-
-    const enquiry = [
-      `Name: ${name}`,
-      `Organization: ${organization}`,
-      `Email: ${email || "Not provided"}`,
-      `Phone: ${phone || "Not provided"}`,
-      `Preferred contact: ${contactMethod}`,
-      `Project type: ${service}`,
-      `Budget range: ${budget || "Not provided"}`,
-      `Desired timeline: ${timeline || "To discuss"}`,
-      "",
-      message,
-    ].join("\n");
-
-    const whatsappUrl = getWhatsAppUrl(`Hello Aptpro,\n\n${enquiry}`);
-    const mailUrl = getMailToUrl(enquiry);
-
-    if (contactMethod === "Email" && mailUrl) {
-      window.location.href = mailUrl;
-      setStatus({
-        type: "success",
-        message: "Opening your email app with the enquiry prepared.",
-      });
-      return;
-    }
-
-    if (whatsappUrl) {
-      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-      setStatus({
-        type: "success",
-        message: "Opening WhatsApp with the enquiry prepared.",
-      });
-      return;
-    }
-
-    if (mailUrl) {
-      window.location.href = mailUrl;
-      setStatus({
-        type: "success",
-        message: "Opening your email app with the enquiry prepared.",
-      });
-      return;
-    }
-
-    setStatus({
-      type: "error",
-      message: fallbackNote,
-    });
   }
-
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (lock.current) return;
+    const form = e.currentTarget;
+    const values = Object.fromEntries(new FormData(form));
+    const payload = JSON.stringify({
+      ...values,
+      privacy: values.privacy === "on",
+    });
+    if (attempt.current.payload !== payload)
+      attempt.current = { payload, id: crypto.randomUUID() };
+    lock.current = true;
+    setBusy(true);
+    setErrors({});
+    setNotice("");
+    try {
+      const response = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...JSON.parse(payload),
+          requestId: attempt.current.id,
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const result = await response.json();
+      if (response.status === 202) {
+        setSuccess(true);
+        setNotice(result.message);
+        track("submission_success");
+      } else {
+        setNotice(result.message || "We could not confirm delivery.");
+        setErrors(result.fields || {});
+        const field = form.elements.namedItem(
+          Object.keys(result.fields || {})[0],
+        );
+        if (field instanceof HTMLElement) field.focus();
+        track("submission_failure");
+      }
+    } catch {
+      setNotice(
+        "We could not confirm delivery. Your details are still here. Retry, email us or use WhatsApp.",
+      );
+      track("submission_failure");
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  function attrs(name: string) {
+    return {
+      name,
+      id: name,
+      "aria-invalid": !!errors[name],
+      "aria-describedby": errors[name] ? name + "-error" : undefined,
+    };
+  }
+  function error(name: string) {
+    return errors[name] ? (
+      <span className="notice" id={name + "-error"}>
+        {errors[name]}
+      </span>
+    ) : null;
+  }
   return (
-    <form
-      className={`quote-form${isSuccess ? " is-success" : ""}`}
-      onSubmit={handleSubmit}
-      onChange={() => {
-        if (status.type !== "idle") {
-          setStatus({ type: "idle", message: "" });
-        }
-      }}
-      data-reveal
-    >
-      <div className="form-row">
-        <label className="floating-field">
-          <span>Name</span>
-          <input name="name" type="text" autoComplete="name" placeholder=" " required />
-        </label>
-        <label className="floating-field">
-          <span>Organization</span>
-          <input name="organization" type="text" autoComplete="organization" placeholder=" " required />
-        </label>
+    <div>
+      <h2>Project enquiry</h2>
+      <p>All fields are required except telephone when you choose email.</p>
+      <div role="status" aria-live="polite">
+        {notice && <p className={success ? "" : "notice"}>{notice}</p>}
       </div>
-
-      <div className="form-row">
-        <label className="floating-field">
-          <span>Email (needed for email replies)</span>
-          <input name="email" type="email" autoComplete="email" placeholder=" " required={preferredContact === "Email"} />
-        </label>
-        <label className="floating-field">
-          <span>Phone (optional)</span>
-          <input name="phone" type="tel" autoComplete="tel" placeholder=" " />
-        </label>
-      </div>
-
-      <div className="form-row">
-        <label className="floating-field select-field">
-          <span>Project type</span>
-          <select name="service" required defaultValue="">
-            <option value="" disabled>
-              Select a project type
-            </option>
-            {projectTypes.map((option) => (
-              <option key={option} value={option}>
-                {option}
+      {!success && (
+        <form
+          method="post"
+          action="/api/enquiries"
+          onSubmit={submit}
+          onChange={first}
+        >
+          <label>
+            Full name
+            <input
+              {...attrs("name")}
+              autoComplete="name"
+              required
+              maxLength={100}
+            />
+            {error("name")}
+          </label>
+          <label>
+            Company or organisation
+            <input
+              {...attrs("company")}
+              autoComplete="organization"
+              required
+              maxLength={150}
+            />
+            {error("company")}
+          </label>
+          <label>
+            Email
+            <input
+              {...attrs("email")}
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={254}
+            />
+            {error("email")}
+          </label>
+          <label>
+            Telephone
+            <input
+              {...attrs("telephone")}
+              type="tel"
+              autoComplete="tel"
+              required={method !== "Email"}
+              maxLength={30}
+            />
+            {error("telephone")}
+          </label>
+          <label>
+            Service of interest
+            <select
+              {...attrs("service")}
+              required
+              value={service || preset}
+              onChange={(e) => {
+                setService(e.target.value);
+                track("service_select", e.target.value);
+              }}
+            >
+              <option value="" disabled>
+                Select a service
               </option>
-            ))}
-          </select>
-        </label>
-        <label className="floating-field select-field">
-          <span>Preferred contact</span>
-          <select name="contactMethod" required value={preferredContact} onChange={(event) => setPreferredContact(event.target.value)}>
-            <option value="" disabled>
-              Select a channel
-            </option>
-            {contactMethods.map((option) => (
-              <option key={option} value={option}>
-                {option}
+              {serviceOptions.map((s) => (
+                <option key={s.slug} value={s.slug}>
+                  {s.name}
+                </option>
+              ))}
+              <option value="unsure">Help me choose</option>
+            </select>
+            {error("service")}
+          </label>
+          <label>
+            Estimated budget
+            <select {...attrs("budget")} required defaultValue="">
+              <option value="" disabled>
+                Select a range
               </option>
-            ))}
-          </select>
-        </label>
-      </div>
-
-      <div className="form-row">
-        <label className="floating-field select-field">
-          <span>Budget range (optional)</span>
-          <select name="budget" defaultValue="">
-            <option value="" disabled>
-              Select a range
-            </option>
-            {budgetRanges.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="floating-field">
-          <span>Desired timeline (optional)</span>
-          <input name="timeline" type="text" placeholder=" " />
-        </label>
-      </div>
-
-      <label className="floating-field textarea-field">
-        <span>Project description</span>
-        <textarea
-          name="message"
-          rows={4}
-          placeholder=" "
-          required
-        />
-        <small>Describe the business goal, current problem, audience, users, systems or risks involved.</small>
-      </label>
-
-      <label className="honeypot" aria-hidden="true">
-        <span>Company website</span>
-        <input name="company_website" type="text" tabIndex={-1} autoComplete="off" />
-      </label>
-
-      <div className="form-actions">
-        <button type="submit" disabled={!canPrepareEnquiry}>
-          {canPrepareEnquiry ? `Prepare ${preferredContact} enquiry` : "Contact details required"}
-        </button>
-        <p>{fallbackNote || "Your enquiry opens in WhatsApp or email so you can review it before sending."}</p>
-      </div>
-
-      <p className="privacy-note">
-        Aptpro does not receive this form until you send it from WhatsApp or your email app.
-      </p>
-
-      <p className={`form-status ${status.type}`} role={status.type === "error" ? "alert" : "status"} aria-live="polite">
-        {status.message}
-      </p>
-    </form>
+              {budgets.map((b) => (
+                <option key={b}>{b}</option>
+              ))}
+            </select>
+            {error("budget")}
+          </label>
+          <label className="wide">
+            Project description
+            <textarea
+              {...attrs("message")}
+              required
+              minLength={15}
+              maxLength={3000}
+            />
+            {error("message")}
+          </label>
+          <label>
+            Preferred contact method
+            <select
+              {...attrs("method")}
+              value={method}
+              onChange={(e) => setMethod(e.target.value)}
+            >
+              {methods.map((m) => (
+                <option key={m}>{m}</option>
+              ))}
+            </select>
+            {error("method")}
+          </label>
+          <label className="trap" aria-hidden="true">
+            Website
+            <input name="website" tabIndex={-1} autoComplete="off" />
+          </label>
+          <label className="check wide">
+            <input {...attrs("privacy")} type="checkbox" required />
+            <span>
+              I acknowledge that AptPro will use these details to respond to my
+              enquiry. {error("privacy")}
+            </span>
+          </label>
+          <button className="button wide" disabled={busy}>
+            {busy ? "Sending…" : "Send project enquiry"}
+          </button>
+        </form>
+      )}
+    </div>
   );
 }

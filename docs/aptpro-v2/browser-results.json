@@ -1,0 +1,29 @@
+{
+  "routes": 30,
+  "layouts": 150,
+  "axeScans": 43,
+  "errors": [],
+  "interactions": [
+    "Keyboard menu, escape and FAQ at 390",
+    "Keyboard menu, escape and FAQ at 1440",
+    "All seven conversion events observed; allowlisted fields only",
+    "Service preselection, native validation, real unconfigured 503, retained retry, real handler acceptance with isolated provider",
+    "Legacy redirects and unknown route status"
+  ],
+  "screenshots": [
+    "home-390.png",
+    "home-1440.png",
+    "services-1440.png",
+    "projects-1440.png",
+    "about-1440.png",
+    "contact-1440.png",
+    "labs-1440.png",
+    "website-design-1440.png",
+    "automation-1440.png",
+    "erp-systems-1440.png",
+    "data-intelligence-1440.png",
+    "cybersecurity-1440.png",
+    "it-infrastructure-1440.png",
+    "projects-veterinary-systems-1440.png"
+  ]
+}

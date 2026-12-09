@@ -81,7 +81,7 @@ https://www.aptpro.co.ke/* -> https://aptpro.co.ke/$1
 
 Paths and query strings must be preserved.
 
-The current repository deployment configuration serves static assets through `wrangler.jsonc` and does not include a repository-owned request handler or redirect mechanism. Implement the permanent WWW-to-root redirect in Cloudflare configuration unless the Worker architecture is intentionally expanded to include a request handler.
+The feature branch adds a Worker for enquiry delivery and conversion measurement. Static assets still serve public pages, with path redirects for the two relocated Labs routes. The WWW-to-root redirect remains a zone-level configuration. See [V2 implementation](aptpro-v2/IMPLEMENTATION.md).
 
 ## Local SEO review and canonical redirect
 

@@ -49,3 +49,6 @@ next-env.d.ts
 
 # Wrangler local development cache
 /.wrangler/
+
+# Local Worker secrets
+.dev.vars*

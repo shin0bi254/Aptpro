@@ -1,97 +1,260 @@
-import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-const require = createRequire(new URL('../.tools/seo-browser/package.json', import.meta.url));
-const { chromium } = require('playwright');
-const base = process.env.APTPRO_PREVIEW_URL || 'http://localhost:3001';
-const artifactDirectory = fileURLToPath(new URL('../.tools/seo-browser/screenshots/', import.meta.url));
-mkdirSync(artifactDirectory, { recursive: true });
-const audit = JSON.parse(readFileSync(new URL('../docs/seo-validation.json', import.meta.url), 'utf8'));
-const routes = Object.keys(audit.pages);
-const result = { base, routeChecks: [], errors: [], checks: {}, screenshots: [] };
-const browser = await chromium.launch({ channel: 'msedge', headless: true });
-function check(condition, description) { if (!condition) result.errors.push(description); }
-async function screenshot(page, name) {
-  await page.screenshot({ path: `${artifactDirectory}${name}.png`, animations: 'disabled' });
-  result.screenshots.push(name);
-}
+import { handle } from "../worker/index.mjs";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+const require = createRequire(import.meta.url);
+const { chromium } = require("../.tools/seo-browser/node_modules/playwright");
+const axe = require.resolve(
+  "../.tools/seo-qa/node_modules/axe-core/axe.min.js",
+);
+const base = process.env.APTPRO_PREVIEW_URL || "http://127.0.0.1:8787";
+if (!["localhost", "127.0.0.1"].includes(new URL(base).hostname))
+  throw Error("Run enquiry checks only on a local preview.");
+const output = fileURLToPath(new URL("../docs/aptpro-v2/", import.meta.url));
+mkdirSync(output + "screenshots", { recursive: true });
+const routes = [
+  ...readFileSync("out/sitemap.xml", "utf8").matchAll(/<loc>([^<]+)<\/loc>/g),
+].map((m) => new URL(m[1]).pathname);
+const shots = new Set([
+  "/",
+  "/services",
+  "/website-design",
+  "/erp-systems",
+  "/data-intelligence",
+  "/cybersecurity",
+  "/automation",
+  "/about",
+  "/projects",
+  "/projects/veterinary-systems",
+  "/contact",
+  "/labs",
+  "/it-infrastructure",
+]);
+const report = {
+  routes: routes.length,
+  layouts: 0,
+  axeScans: 0,
+  errors: [],
+  interactions: [],
+  screenshots: [],
+};
+const browser = await chromium.launch({ channel: "msedge", headless: true });
+let expectedFailure = false;
 try {
-  for (const [name, viewport] of [['desktop', {width:1440,height:1000}], ['mobile',{width:390,height:844}]]) {
-    const context = await browser.newContext({viewport, reducedMotion:'reduce'});
-    const page = await context.newPage();
-    page.on('pageerror', e => result.errors.push(`${name}: JavaScript ${e.message}`));
-    page.on('response', response => { if (response.status() >= 400 && response.url().includes('/_next/')) result.errors.push(`${name}: asset ${response.status()} ${response.url()}`); });
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  page.on("pageerror", (err) => report.errors.push(err.message));
+  page.on("console", (msg) => {
+    if (
+      msg.type() === "error" &&
+      !(
+        expectedFailure &&
+        msg.text().includes("503") &&
+        msg.location().url.endsWith("/api/enquiries")
+      )
+    )
+      report.errors.push(page.url() + " " + msg.text());
+  });
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: width < 500 ? 844 : 960 });
     for (const route of routes) {
-      const response = await page.goto(base + route, {waitUntil:'networkidle'});
-      await page.locator('main h1').waitFor({state:'visible'});
-      const layout = await page.evaluate(() => ({width:innerWidth, scrollWidth:document.documentElement.scrollWidth, h1s:document.querySelectorAll('h1').length, gridColumns:[...document.querySelectorAll('.seo-content-grid')].map(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length)}));
-      check(response.status() === 200, `${name} ${route}: HTTP ${response.status()}`);
-      check(layout.h1s === 1, `${name} ${route}: H1 count ${layout.h1s}`);
-      check(layout.scrollWidth <= layout.width + 1, `${name} ${route}: horizontal overflow ${layout.scrollWidth}/${layout.width}`);
-      if (layout.gridColumns.length) check(layout.gridColumns.every(n => n === (name === 'mobile' ? 1 : 2)), `${name} ${route}: content grid columns ${layout.gridColumns}`);
-      result.routeChecks.push({viewport:name, route, status:response.status(), ...layout});
-      if (['/website-design','/industries','/industries/veterinary','/industries/property-management','/contact'].includes(route)) await screenshot(page, `${name}-${route.replaceAll('/','-').slice(1)}`);
+      const response = await page.goto(base + route, { waitUntil: "load" });
+      assert.equal(response.status(), 200, route);
+      const layout = await page.evaluate(() => ({
+        width: document.documentElement.scrollWidth,
+        h1: document.querySelectorAll("main h1").length,
+        og: document.querySelector('meta[property="og:image"]')?.content,
+      }));
+      if (layout.width > width || layout.h1 !== 1)
+        report.errors.push({ width, route, layout });
+      const slug = route.slice(1).replaceAll("/", "-") || "home";
+      if (!layout.og?.endsWith("/social/" + slug + ".png"))
+        report.errors.push("Social image " + route + " " + layout.og);
+      report.layouts++;
+      if (
+        (width === 1440 && shots.has(route)) ||
+        (width === 390 && route === "/")
+      ) {
+        const name = slug + "-" + width + ".png";
+        await page.screenshot({
+          path: output + "screenshots/" + name,
+          animations: "disabled",
+        });
+        report.screenshots.push(name);
+      }
+      if (width === 1440 || (width === 390 && shots.has(route))) {
+        await page.evaluate(readFileSync(axe, "utf8"));
+        const violations = await page.evaluate(async () => {
+          const r = await window.axe.run(document, {
+            runOnly: {
+              type: "tag",
+              values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+            },
+          });
+          return r.violations.map((v) => ({
+            id: v.id,
+            impact: v.impact,
+            targets: v.nodes.map((n) => n.target),
+          }));
+        });
+        report.axeScans++;
+        if (violations.length) report.errors.push({ width, route, violations });
+      }
     }
-    await page.goto(base+'/website-design', {waitUntil:'networkidle'});
-    const faq = page.locator('.faq-item').first();
-    await faq.locator('summary').click();
-    check(await faq.locator('p').isVisible(), `${name}: FAQ does not open`);
-    result.checks[`${name}Faq`] = await faq.locator('p').isVisible();
-    await page.locator('main .related-links a[href="/industries/smes"]').click();
-    await page.waitForURL('**/industries/smes');
-    check(await page.locator('h1').innerText() === audit.pages['/industries/smes'].headings.h1[0], `${name}: internal client navigation failed`);
-    result.checks[`${name}InternalNavigation`] = true;
-    if (name === 'mobile') {
-      await page.getByRole('button',{name:'Open navigation',exact:true}).click();
-      const drawer = page.getByRole('dialog',{name:'Site navigation'});
-      check(await drawer.isVisible(), 'Mobile drawer did not open');
-      await screenshot(page,'mobile-drawer');
-      await drawer.getByRole('link',{name:'Industries',exact:true}).click();
-      await page.waitForURL('**/industries');
-      check(await page.getByRole('button',{name:'Open navigation',exact:true}).getAttribute('aria-expanded') === 'false','Mobile drawer did not close after navigation');
-      result.checks.mobileDrawer = true;
+  }
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + "/");
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator(":focus").innerText(), "Skip to content");
+    if (width === 390) {
+      await page.getByLabel("Navigation menu").focus();
+      await page.keyboard.press("Enter");
     }
-    await context.close();
+    const menu = page
+      .locator("summary:visible")
+      .filter({ hasText: "Services" });
+    await menu.focus();
+    await page.keyboard.press("Enter");
+    const service = page
+      .locator("header a:visible")
+      .filter({ hasText: "ERP & Business Systems" });
+    await service.focus();
+    await page.keyboard.press("Escape");
+    assert.equal(await service.isVisible(), false);
+    await page.locator(".faq summary").first().click();
+    assert.ok(
+      (await page.locator(".faq details").first().getAttribute("open")) !==
+        null,
+    );
+    report.interactions.push("Keyboard menu, escape and FAQ at " + width);
   }
-  const context = await browser.newContext({viewport:{width:390,height:844}});
-  const page = await context.newPage();
-  // Intercept outbound preparation. No message or external navigation is sent.
-  await page.addInitScript(() => { window.open = (url) => { window.__aptproPreparedEnquiry = String(url); return null; }; });
-  await page.goto(base+'/contact',{waitUntil:'networkidle'});
-  await page.locator('input[name="name"]').fill('Local review');
-  await page.locator('input[name="organization"]').fill('Preview test');
-  await page.locator('select[name="service"]').selectOption('Website design / redesign');
-  await page.locator('textarea[name="message"]').fill('Local validation of the website enquiry flow.');
-  await page.getByRole('button',{name:'Prepare WhatsApp enquiry'}).click();
-  const prepared = await page.evaluate(() => window.__aptproPreparedEnquiry);
-  check(Boolean(prepared?.startsWith('https://wa.me/254721494510?text=')), 'Contact preparation destination invalid');
-  check(Boolean(prepared && decodeURIComponent(prepared).includes('Website design / redesign')), 'Contact preparation lost project type');
-  result.checks.whatsAppPreparationWithoutOptionalFields = Boolean(prepared);
-  await page.locator('select[name="contactMethod"]').selectOption('Email');
-  check(await page.getByRole('button',{name:'Prepare Email enquiry'}).isVisible(), 'Email action label does not update');
-  check(await page.locator('input[name="email"]').getAttribute('required') !== null,'Email is not required for email contact');
-  result.checks.emailChannelLabelAndRequirement = true;
-  for (const width of [360,768,1280]) {
-    await page.setViewportSize({width,height:900});
-    await page.goto(base+'/website-design',{waitUntil:'networkidle'});
-    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`Website intermediate viewport overflow at ${width}`);
+  // Confirm user-initiated conversions without navigating to external channels.
+  const observed = new Set();
+  page.on("request", (r) => {
+    if (r.url() === base + "/api/events") {
+      const payload = r.postDataJSON();
+      assert.ok(
+        Object.keys(payload).every((k) => ["event", "service"].includes(k)),
+      );
+      observed.add(payload.event);
+    }
+  });
+  await page.goto(base + "/contact");
+  for (const [selector, event] of [
+    ["[data-quote]", "quote_click"],
+    ['a[href^="https://wa.me/"]', "whatsapp_click"],
+    ['a[href^="mailto:"]', "email_click"],
+  ]) {
+    await page
+      .locator(selector)
+      .first()
+      .evaluate((el) =>
+        el.addEventListener("click", (e) => e.preventDefault(), { once: true }),
+      );
+    const response = page.waitForResponse(
+      (r) =>
+        r.url() === base + "/api/events" &&
+        r.request().postDataJSON().event === event,
+    );
+    await page.locator(selector).first().click();
+    assert.equal((await response).status(), 204);
   }
-  const missing = await page.goto(base+'/seo-review-route-that-does-not-exist',{waitUntil:'networkidle'});
-  check(missing.status() === 404, `Missing route HTTP ${missing.status()}`);
-  check((await page.locator('meta[name="robots"]').allTextContents()).length > 0,'404 robots missing');
-  result.checks.unknownRouteStatus = missing.status();
-  const slash = await page.request.get(base+'/website-design/',{maxRedirects:0});
-  result.checks.trailingSlashStatus = slash.status();
-  result.checks.trailingSlashLocation = slash.headers().location || null;
-  check([301,307,308].includes(slash.status()) && slash.headers().location === '/website-design','Trailing-slash canonical redirect incorrect');
-  const extension = await page.request.get(base+'/website-design.html',{maxRedirects:0});
-  result.checks.htmlExtensionStatus = extension.status();
-  result.checks.htmlExtensionLocation = extension.headers().location || null;
-  check([301,307,308].includes(extension.status()) && extension.headers().location === '/website-design','HTML extension canonical redirect incorrect');
-  await context.close();
+  expectedFailure = true;
+  await page.goto(base + "/contact?service=erp-systems");
+  await page.waitForFunction(
+    () => document.querySelector("#service").value === "erp-systems",
+  );
+  await page.getByRole("button", { name: "Send project enquiry" }).click();
+  assert.ok((await page.locator("form :invalid").count()) > 0);
+  await page.locator("#service").selectOption("automation");
+  await page.locator("#service").selectOption("erp-systems");
+  await page.locator("#name").fill("Synthetic Local");
+  await page.locator("#company").fill("QA example");
+  await page.locator("#email").fill("preview@example.test");
+  await page.locator("#budget").selectOption("To be agreed");
+  await page
+    .locator("#message")
+    .fill("Local synthetic test of the project enquiry form.");
+  await page.locator("#privacy").check();
+  const failure = page.waitForResponse((r) =>
+    r.url().endsWith("/api/enquiries"),
+  );
+  await page.getByRole("button", { name: "Send project enquiry" }).click();
+  assert.equal((await failure).status(), 503);
+  await page.getByRole("status").filter({ hasText: "unavailable" }).waitFor();
+  assert.equal(await page.locator("#name").inputValue(), "Synthetic Local");
+  // Exercise the real handler with an isolated mail transport for acceptance.
+  let accepted = 0;
+  await page.route("**/api/enquiries", async (route) => {
+    const req = route.request();
+    const reply = await handle(
+      new Request(req.url(), {
+        method: "POST",
+        headers: req.headers(),
+        body: req.postData(),
+      }),
+      {
+        ENQUIRY_LIMIT: { limit: async () => ({ success: true }) },
+        RESEND_API_KEY: "fixture",
+        ENQUIRY_FROM: "sender@example.test",
+        ENQUIRY_TO: "recipient@example.test",
+      },
+      async (_url, init) => {
+        const mail = JSON.parse(init.body);
+        assert.equal(mail.reply_to, "preview@example.test");
+        assert.match(mail.text, /erp-systems/);
+        accepted++;
+        return Response.json({ id: "local-provider-receipt" });
+      },
+    );
+    await route.fulfill({
+      status: reply.status,
+      contentType: "application/json",
+      body: await reply.text(),
+    });
+  });
+  await page.getByRole("button", { name: "Send project enquiry" }).click();
+  await page
+    .getByRole("status")
+    .filter({ hasText: "accepted for delivery" })
+    .waitFor();
+  assert.equal(await page.locator("form").count(), 0);
+  assert.equal(accepted, 1);
+  await page.waitForTimeout(100);
+  assert.deepEqual([...observed].sort(), [
+    "email_click",
+    "form_start",
+    "quote_click",
+    "service_select",
+    "submission_failure",
+    "submission_success",
+    "whatsapp_click",
+  ]);
+  report.interactions.push(
+    "All seven conversion events observed; allowlisted fields only",
+  );
+  report.interactions.push(
+    "Service preselection, native validation, real unconfigured 503, retained retry, real handler acceptance with isolated provider",
+  );
+  for (const [from, to] of [
+    ["/cybersecurity/netafande", "/labs/netafande"],
+    ["/cybersecurity/engineering", "/labs/defensive-engineering"],
+  ]) {
+    const res = await fetch(base + from, { redirect: "manual" });
+    assert.equal(res.status, 301);
+    assert.equal(new URL(res.headers.get("location"), base).pathname, to);
+  }
+  assert.equal((await fetch(base + "/missing-aptpro-v2")).status, 404);
+  report.interactions.push("Legacy redirects and unknown route status");
+} catch (e) {
+  report.errors.push(String(e));
 } finally {
   await browser.close();
-  writeFileSync(new URL('../docs/seo-browser-validation.json', import.meta.url), JSON.stringify(result,null,2)+'\n');
-  console.log(JSON.stringify({routeChecks:result.routeChecks.length,checks:result.checks,errors:result.errors,screenshots:result.screenshots},null,2));
+  writeFileSync(
+    output + "browser-results.json",
+    JSON.stringify(report, null, 2) + "\n",
+  );
 }
-if(result.errors.length) process.exitCode=1;
+console.log(JSON.stringify(report));
+if (report.errors.length) process.exitCode = 1;
