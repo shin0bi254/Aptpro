@@ -7,7 +7,7 @@ The static export contains 32 commercial and editorial routes, including four na
 ## Validation
 
 - Lint, type checking, Worker tests, Next static build, export security hardening and Wrangler bundle dry run were exercised.
-- 17 Worker tests passed. Five simulated commercial journeys reached the correct contact flow, exercised the unavailable-mail fallback and verified acceptance using the actual handler with an isolated mail transport.
+- 18 Worker tests passed, including the optional analytics configuration. Five simulated commercial journeys reached the correct contact flow, exercised the unavailable-mail fallback and verified acceptance using the actual handler with an isolated mail transport.
 - Link, metadata and structured-data validation passed across all 32 routes. The browser suite covers 160 route/viewport combinations at 360, 390, 768, 1024 and 1440 px. Keyboard interaction, responsive layout and automated accessibility results are in [browser results](browser-results.json).
 - [Screenshots](screenshots/) cover 18 views at desktop and mobile sizes. Two local development captures contain provisional prices. Those captures are review documents outside the public export.
 - [Lighthouse measurements](lighthouse-results.json) record actual lab scores. The baseline performance scores were 97 for Home, 92 for ERP and 99 for Contact. The first expanded homepage scored 87, prompting a shorter homepage selection while retaining full editorial features on Our Work. The final Home score was 93, four points below the previous baseline and six above the first expanded build. ERP scored 92, Contact 99 and Prochain 97. All four achieved 100 for accessibility, best practices and SEO.

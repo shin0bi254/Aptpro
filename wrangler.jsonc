@@ -27,10 +27,5 @@
       },
     },
   ],
-  "analytics_engine_datasets": [
-    {
-      "binding": "CONVERSIONS",
-      "dataset": "aptpro_conversions",
-    },
-  ],
+  // Optional conversion dataset setup is in docs/aptpro-v2/founder-review/ANALYTICS-PLAN.md.
 }

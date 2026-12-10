@@ -135,6 +135,12 @@ test("conversion sink writes only allowlisted event and service", async () => {
     400,
   );
 });
+test("disabled analytics acknowledges the request without recording a conversion", async () => {
+  const response = await post({ event: "page_view" }, env, undefined, "/api/events");
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { recorded: false });
+});
+
 test("passes static requests through to asset binding", async () => {
   const r = await handle(new Request(origin + "/services"), {
     ASSETS: { fetch: () => new Response("asset") },

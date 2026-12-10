@@ -1,6 +1,14 @@
 # Conversion measurement
 
-The same-origin event endpoint writes to Cloudflare Workers Analytics Engine. Its five string dimensions are event name, service, project, acquisition group and page group. The numeric dimension is a count. Input is restricted to known categories. No names, phone numbers, email, messages, complete URLs, raw referral hosts or query values are recorded. The browser stores a coarse acquisition group for the tab session and honours Do Not Track.
+Production can serve the website and enquiries independently of the conversion dataset. Until the account owner enables measurement, valid event requests return HTTP 200 with `{"recorded":false}` and are discarded. Conversion reports begin at activation.
+
+To activate measurement, confirm Analytics Engine is enabled for the Workers account, add the following top-level property to `wrangler.jsonc`, and redeploy through the connected production branch. Check that a valid event returns HTTP 204 and appears in the dataset.
+
+```json
+"analytics_engine_datasets": [{ "binding": "CONVERSIONS", "dataset": "aptpro_conversions" }]
+```
+
+With that binding, the same-origin event endpoint writes to Cloudflare Workers Analytics Engine. Its five string dimensions are event name, service, project, acquisition group and page group. The numeric dimension is a count. Input is restricted to known categories. No names, phone numbers, email, messages, complete URLs, raw referral hosts or query values are recorded. The browser stores a coarse acquisition group for the tab session and honours Do Not Track.
 
 | Question | Measurement |
 | --- | --- |
