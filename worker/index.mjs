@@ -137,7 +137,7 @@ export async function handle(request, env, send = fetch) {
       (b.page !== undefined && !options.pageGroups.includes(b.page))
     )
       return reply(400, "Unknown event.");
-    if (!env.CONVERSIONS) return reply(503, "Measurement unavailable.");
+    if (!env.CONVERSIONS) return Response.json({ recorded: false }, { headers });
     env.CONVERSIONS.writeDataPoint({
       blobs: [
         b.event,
