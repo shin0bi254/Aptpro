@@ -24,8 +24,14 @@ npm run preview
 
 Open http://127.0.0.1:8787. Stop the existing preview before rebuilding on Windows. Use [deployment steps](DEPLOYMENT-PLAN.md) and [rollback steps](ROLLBACK-PLAN.md) for the authorised production release.
 
+## Production verification on 10 December 2026
+
+Cloudflare deployed the optional-analytics fix from main revision `e2e349896b3b356a776bffbac23baf24c8736a1d`. The first rollout failed with code 10089 because Analytics Engine was disabled for the account. The public domain passed checks on all 32 pages for status, headings, titles, canonical links and security headers. All three flagship sharing images loaded. Robots, sitemap, 404 handling and both legacy permanent redirects passed. The live mail availability response was false, and the conversion endpoint returned `{"recorded":false}`. On the Prochain case, the quote link carried the project name into the direct email and WhatsApp links.
+
+Production browser inspection also found a Cloudflare-injected analytics beacon blocked by the site CSP. The static asset rules now request `no-transform` so the edge can serve the exported HTML without inserting a script. The public asset cache continues to revalidate. Worker API responses retain their separate no-store policy.
+
 ## Release boundaries
 
-The public website can receive quote requests through its established email and WhatsApp channels. The Worker checks its mail configuration before presenting the form. Neither isolated provider acceptance nor a successful website deployment establishes delivery to Zoho. Follow [production configuration](PRODUCTION-CONFIGURATION.md) and verify one controlled delivery end to end. Budget approximately 1–3 hours of operator time once the account owner supplies access, plus provider/DNS verification time. Allow a further founder review session for package prices, recurring scopes, retention and the genuine portrait. Third-party asset approvals have no reliable time estimate.
+The public website can receive quote requests through its established email and WhatsApp channels. The Worker checks its mail configuration before presenting the form. Neither isolated provider acceptance nor a successful website deployment establishes delivery to Zoho. Follow [production configuration](PRODUCTION-CONFIGURATION.md) and verify one controlled delivery end to end. Budget approximately 1â€“3 hours of operator time once the account owner supplies access, plus provider/DNS verification time. Allow a further founder review session for package prices, recurring scopes, retention and the genuine portrait. Third-party asset approvals have no reliable time estimate.
 
 Full enquiry-infrastructure classification: **NOT_READY** until real provider delivery and mailbox receipt are verified.
