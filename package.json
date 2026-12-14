@@ -7,10 +7,10 @@
     "build": "next build",
     "start": "npm run preview",
     "lint": "eslint",
-    "test": "node --test worker/enquiry.test.mjs",
+    "test": "node --test worker/enquiry.test.mjs && python tools/test-seo-audit.py",
     "preview": "npx --yes wrangler@4.137.0 dev --local --ip 127.0.0.1 --port 8787",
     "typecheck": "tsc --noEmit",
-    "postbuild": "node tools/secure-export.mjs"
+    "postbuild": "node tools/secure-export.mjs && python tools/seo-audit.py"
   },
   "dependencies": {
     "lucide-react": "^1.47.0",

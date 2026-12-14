@@ -89,7 +89,7 @@ const mainRoutes = [
     "Defensive security engineering research",
     "Explore document triage, file integrity and simulated transaction analysis as separate defensive research directions.",
   ],
-];
+] as const;
 export const publicRoutes = [
   ...mainRoutes.map(([href, label, title, description]) => ({
     href,
@@ -98,20 +98,20 @@ export const publicRoutes = [
     description,
   })),
   ...services.map((s) => ({
-    href: "/" + s.slug,
+    href: `/${s.slug}` as const,
     label: s.name,
     title: s.name + " in Kenya",
     description: s.headline + " " + s.audience,
   })),
-  ...industryRoutes.map((i) => ({ ...i, href: "/industries/" + i.slug })),
+  ...industryRoutes.map((i) => ({ ...i, href: `/industries/${i.slug}` as const })),
   ...articles.map((a) => ({
-    href: "/resources/" + a.slug,
+    href: `/resources/${a.slug}` as const,
     label: a.title,
     title: a.title,
     description: a.description,
   })),
   ...caseStudies.map((c) => ({
-    href: "/projects/" + c.slug,
+    href: `/projects/${c.slug}` as const,
     label: c.sector,
     title: c.title,
     description: c.context,
@@ -122,19 +122,22 @@ export const publicRoutes = [
   priority: r.href === "/" ? 1 : 0.8,
 }));
 export function absoluteUrl(path = "/") {
-  return siteConfig.canonicalOrigin + (path === "/" ? "" : path);
+  return siteConfig.canonicalOrigin + path;
 }
-export function createRouteMetadata(path: string): Metadata {
+export function createRouteMetadata(path: (typeof publicRoutes)[number]["href"]): Metadata {
   const page = publicRoutes.find((p) => p.href === path);
   if (!page) throw new Error("Missing metadata for " + path);
   const { title, description } = page;
+  const url = absoluteUrl(page.href);
   const image = absoluteUrl(
     "/social/" + (path.slice(1).replaceAll("/", "-") || "home") + ".png",
   );
   return {
     title,
     description,
-    alternates: { canonical: absoluteUrl(path) },
+    // Page URLs are absolute. A metadataBase makes Next strip the root slash.
+    metadataBase: null,
+    alternates: { canonical: url },
     openGraph: {
       type:
         path.startsWith("/resources/") || path.startsWith("/projects/")
@@ -144,7 +147,7 @@ export function createRouteMetadata(path: string): Metadata {
       description,
       siteName: siteConfig.businessName,
       locale: "en_KE",
-      url: absoluteUrl(path),
+      url,
       images: [
         { url: image, width: 1200, height: 630, alt: title + " | AptPro" },
       ],

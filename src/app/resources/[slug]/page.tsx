@@ -12,7 +12,10 @@ export const generateStaticParams = () =>
   articles.map(({ slug }) => ({ slug }));
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
-  return createRouteMetadata("/resources/" + (await params).slug);
+  const { slug } = await params;
+  const page = articles.find((entry) => entry.slug === slug);
+  if (!page) notFound();
+  return createRouteMetadata(`/resources/${page.slug}`);
 }
 export default async function Page({ params }: Props) {
   const { slug } = await params;

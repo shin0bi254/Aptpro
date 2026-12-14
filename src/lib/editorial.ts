@@ -114,6 +114,6 @@ export const articles = [
     source: "Explore Safaricom’s Daraja platform",
     url: "https://developer.safaricom.co.ke/",
   },
-];
+] as const;
 
 export { caseStudies } from "./case-studies";
